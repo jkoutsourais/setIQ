@@ -1,0 +1,15 @@
+{
+  "originHash" : "130b8dae2333d13bfe988b843deb1b08b570926db16844199526eee4ad0a1105",
+  "pins" : [
+    {
+      "identity" : "jtapplecalendar",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/patchthecode/JTAppleCalendar.git",
+      "state" : {
+        "revision" : "718f0ab68ba0fcd2bc134f6e9d30edc1b9b038e1",
+        "version" : "8.0.5"
+      }
+    }
+  ],
+  "version" : 3
+}
