@@ -1,8 +1,11 @@
 import SwiftUI
+import SwiftData
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @StateObject private var settings = AppSettings.shared
+    @State private var exportError: String?
     
     var body: some View {
         NavigationStack {
@@ -34,6 +37,12 @@ struct SettingsView: View {
                     }
                 }
                 
+                Section("Data") {
+                    Button("Export Workout Log (CSV)") {
+                        exportWorkoutLog()
+                    }
+                }
+                
                 Section("About") {
                     HStack {
                         Text("Version")
@@ -54,6 +63,25 @@ struct SettingsView: View {
                     Button("Done") { dismiss() }
                 }
             }
+            .alert("Export Error", isPresented: Binding(
+                get: { exportError != nil },
+                set: { if !$0 { exportError = nil } }
+            )) {
+                Button("OK") { }
+            } message: {
+                if let error = exportError {
+                    Text(error)
+                }
+            }
+        }
+    }
+    
+    private func exportWorkoutLog() {
+        do {
+            let csvURL = try generateWorkoutLogCSV(modelContext: modelContext, settings: settings)
+            presentShareSheet(items: [csvURL])
+        } catch {
+            exportError = "Failed to export workout log: \(error.localizedDescription)"
         }
     }
 }

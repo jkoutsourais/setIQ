@@ -10,6 +10,7 @@ struct NewExerciseView: View {
     @State private var equipment: String = "barbell"
     @State private var selectedPrimaryMuscles: Set<String> = []
     @State private var selectedSecondaryMuscles: Set<String> = []
+    @State private var duplicateError: String? = nil
 
     private let movementOptions = ["squat", "hinge", "push", "pull", "carry", "core"]
     private let equipmentOptions = ["barbell", "dumbbell", "machine", "cable", "bodyweight", "kettlebell", "other"]
@@ -39,6 +40,16 @@ struct NewExerciseView: View {
                 Section("Name") {
                     TextField("Exercise name", text: $name)
                         .textInputAutocapitalization(.words)
+                        .onChange(of: name) { _, _ in
+                            // Clear error when user types
+                            duplicateError = nil
+                        }
+                    
+                    if let error = duplicateError {
+                        Text(error)
+                            .foregroundStyle(.red)
+                            .font(.caption)
+                    }
                 }
 
                 Section("Classification") {
@@ -134,6 +145,29 @@ struct NewExerciseView: View {
     private func save() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         
+        guard !trimmedName.isEmpty else {
+            return
+        }
+        
+        // Check if exercise with this name already exists (case-insensitive)
+        // Note: SwiftData predicates don't support .lowercased(), so we fetch and filter in Swift
+        let nameKey = trimmedName.lowercased()
+        let descriptor = FetchDescriptor<Exercise>()
+        
+        if let allExercises = try? modelContext.fetch(descriptor),
+           let existing = allExercises.first(where: { $0.name.lowercased() == nameKey }) {
+            // Exercise already exists - show error briefly, then return existing and dismiss
+            duplicateError = "An exercise named \"\(existing.name)\" already exists."
+            // Still call onCreated with existing exercise so it can be selected
+            onCreated(existing)
+            // Dismiss after a brief delay to show the error
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                dismiss()
+            }
+            return
+        }
+        
+        // No duplicate found - create new exercise
         let movementsArray = Array(selectedMovements).sorted()
         let primaryArray = Array(selectedPrimaryMuscles).sorted()
         let secondaryArray = Array(selectedSecondaryMuscles).sorted()

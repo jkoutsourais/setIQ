@@ -28,15 +28,17 @@ struct ExercisePickerView: View {
     }
 
     private var filtered: [Exercise] {
-        // First deduplicate by persistentModelID
-        var seen = Set<PersistentIdentifier>()
-        var uniqueExercises = exercises.filter { exercise in
-            let id = exercise.persistentModelID
-            if seen.contains(id) {
-                return false
+        // Deduplicate by name (case-insensitive) - keep the first occurrence
+        // This ensures only one exercise per name appears, even if duplicates exist in DB
+        var seenNames = Set<String>()
+        var uniqueExercises: [Exercise] = []
+        
+        for exercise in exercises {
+            let nameKey = exercise.name.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+            if !nameKey.isEmpty && !seenNames.contains(nameKey) {
+                seenNames.insert(nameKey)
+                uniqueExercises.append(exercise)
             }
-            seen.insert(id)
-            return true
         }
         
         // Filter by movement type
@@ -120,7 +122,8 @@ struct ExercisePickerView: View {
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Add") {
-                            let chosen = exercises.filter { selectedIDs.contains($0.persistentModelID) }
+                            // Get unique exercises from filtered list (already deduplicated by name)
+                            let chosen = filtered.filter { selectedIDs.contains($0.persistentModelID) }
                             onAdd(chosen)
                             dismiss()
                         }

@@ -34,7 +34,14 @@ struct SessionDetailView: View {
                 .listRowSeparator(.hidden)
             } else {
                 ForEach(orderedInstances) { inst in
-                    Section(inst.exercise?.name ?? "Unknown Exercise") {
+                    Section {
+                        // Exercise name inside the section container
+                        Text(inst.exercise?.name ?? "Unknown Exercise")
+                            .font(.title3)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(.primary)
+                            .padding(.vertical, 4)
+                        
                         setsEditor(for: inst)
 
                         Button("Add Set") {
